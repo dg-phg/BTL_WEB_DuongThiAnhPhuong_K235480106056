@@ -278,10 +278,8 @@ server {
     }
 
     location /api/ {
-        resolver 127.0.0.11 valid=30s;
-        set $upstream_nodered http://nodered:1880;
         rewrite ^/api/(.*)$ /$1 break;
-        proxy_pass $upstream_nodered;
+        proxy_pass http://nodered:1880;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -373,9 +371,9 @@ Qua quá trình xây dựng hạ tầng máy chủ ảo hóa Linux và triển k
 2. **Lỗi `502 Bad Gateway` khi Cloudflare Tunnel trỏ về `localhost:80`:**
    - *Nguyên nhân:* Container `cloudflared` có network namespace độc lập; `localhost` bên trong container là chính nó chứ không phải container `nginx`.
    - *Cách khắc phục:* Gom toàn bộ 05 container vào chung mạng bridge `btl_web_net` và trỏ Service URL của Tunnel sang `http://nginx:80` theo tên service Docker DNS.
-3. **Lỗi xung đột cổng (`port is already allocated`) hoặc `host not found in upstream "nodered"` trong Nginx:**
-   - *Nguyên nhân:* Container cũ chưa tắt hẳn chiếm cổng `80/1880/8080`, hoặc `nginx` khởi động trước khi `nodered` sẵn sàng phân giải DNS.
-   - *Cách khắc phục:* Giải phóng container cũ trước khi `docker compose up -d` và thêm `resolver 127.0.0.11 valid=30s;` kết hợp biến `$upstream_nodered` trong `web1.conf` để Nginx phân giải tên miền nội bộ linh hoạt.
+3. **Lỗi xung đột cổng (`port is already allocated`) hoặc lỗi phân giải DNS `nodered could not be resolved (2: Server failure)` trong Nginx:**
+   - *Nguyên nhân:* Container/tiến trình cũ chưa tắt hẳn chiếm cổng `80/1880/8080`, hoặc khi dùng chỉ thị `resolver 127.0.0.11` trên Nginx bản mới không tắt `ipv6=off` gây lỗi truy vấn DNS nội bộ `SERVFAIL` (`HTTP 502`).
+   - *Cách khắc phục:* Giải phóng tiến trình/container cũ trước khi `docker compose up -d`, dùng trực tiếp `proxy_pass http://nodered:1880;` kết hợp `depends_on: - nodered` để Nginx phân giải tên miền container ngay khi khởi động.
 4. **Bài học về quản trị bảo mật mã nguồn trên Git:**
    - Không lưu trữ trực tiếp mật khẩu DB hoặc `CLOUDFLARE_TUNNEL_TOKEN` trong `docker-compose.yml` khi đẩy lên GitHub Public; tách toàn bộ bí mật vào `.env` và loại trừ bằng `.gitignore`.
 

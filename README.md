@@ -87,6 +87,12 @@ sudo apt update && sudo apt upgrade -y
 sudo apt install -y curl wget git ca-certificates gnupg lsb-release psmisc
 ```
 
+**Minh chứng khởi tạo nền tảng ảo hóa VMware Workstation Pro và hệ điều hành Ubuntu 64-bit:**
+
+![Nền tảng ảo hóa VMware Workstation Pro 25H2](./images/1.1.JPG)
+
+![Hệ điều hành Ubuntu 26.04.1 LTS chạy trên VMware Workstation](./images/1.2.JPG)
+
 ---
 
 ## 1.2. Cài đặt và cấu hình công cụ điều phối container (Docker & Docker Compose)
@@ -153,14 +159,16 @@ BTL_WEB_DuongThiAnhPhuong_K235480106056/      # Thư mục gốc dự án & Kho 
 ├── docker-compose.yml                        # Tệp điều phối đồng thời 05 dịch vụ container
 ├── nodered_flow_api.json                     # Tệp xuất luồng Node-RED API (Import trực tiếp)
 ├── images/                                   # Thư mục lưu trữ toàn bộ ảnh chụp minh chứng Full-screen
-│   ├── 01_linux_docker_ps.png                # Minh chứng môi trường Ubuntu, Docker Compose ps & nginx -t
-│   ├── 02_phpmyadmin_mariadb.png             # Minh chứng phpMyAdmin kết nối MariaDB thành công
-│   ├── 03_cloudflare_tunnel_healthy.png      # Minh chứng Cloudflare Tunnel Healthy & 2 Routes (web1, web2)
-│   ├── 04_web1_home.png                      # Minh chứng Website 1 chạy trên web1.phuongkmt.id.vn
-│   ├── 05_web2_home.png                      # Minh chứng Website 2 chạy trên web2.phuongkmt.id.vn
-│   ├── 06_nodered_flow.png                   # Minh chứng luồng Node-RED API đã Deploy
-│   ├── 07_api_json_browser.png               # Minh chứng gọi trực tiếp API trả về JSON trên trình duyệt
-│   └── 08_web1_api_result.png                # Minh chứng Frontend Web 1 gọi API và hiển thị kết quả
+│   ├── 1.1.JPG                               # Minh chứng phần mềm ảo hóa VMware Workstation Pro 25H2
+│   ├── 1.2.JPG                               # Minh chứng hệ điều hành Ubuntu 64-bit trên VMware
+│   ├── 3.2_lay_ip_may_ao.JPG                 # Minh chứng Docker Compose ps, nginx -t & IP máy ảo
+│   ├── 11.JPG                                # Minh chứng phpMyAdmin kết nối MariaDB thành công
+│   ├── 3.JPG                                 # Minh chứng Cloudflare Tunnel Healthy & 2 Routes (web1, web2)
+│   ├── 4.JPG                                 # Minh chứng Website 1 chạy trên web1.phuongkmt.id.vn
+│   ├── 6.JPG                                 # Minh chứng Website 2 chạy trên web2.phuongkmt.id.vn
+│   ├── 9.JPG                                 # Minh chứng luồng Node-RED API đã Deploy
+│   ├── 10.JPG                                # Minh chứng gọi trực tiếp API trả về JSON trên trình duyệt
+│   └── 5.JPG                                 # Minh chứng Frontend Web 1 gọi API và hiển thị kết quả
 ├── nginx/
 │   └── conf.d/
 │       ├── web1.conf                         # Virtual Host cho web1.phuongkmt.id.vn & Proxy /api/
@@ -329,11 +337,11 @@ curl -I -H "Host: web2.phuongkmt.id.vn" http://localhost
 
 **1. Minh chứng kiểm tra môi trường Ubuntu, trạng thái 05 container đang chạy (`docker compose ps`) và cấu hình Nginx (`nginx -t`):**
 
-![Trạng thái hoạt động 5 container Docker Compose và kiểm tra Nginx](./images/01_linux_docker_ps.png)
+![Trạng thái hoạt động 5 container Docker Compose và kiểm tra Nginx](./images/3.2_lay_ip_may_ao.JPG)
 
 **2. Minh chứng giao diện quản trị cơ sở dữ liệu MariaDB thông qua phpMyAdmin (`port 8080`):**
 
-![Giao diện quản trị MariaDB trên phpMyAdmin](./images/02_phpmyadmin_mariadb.png)
+![Giao diện quản trị MariaDB trên phpMyAdmin](./images/11.JPG)
 
 ---
 
@@ -347,17 +355,17 @@ curl -I -H "Host: web2.phuongkmt.id.vn" http://localhost
 
 **3. Minh chứng đường hầm Cloudflare Tunnel `linux_tunnel` hoạt động ổn định (`Healthy`) và cấu hình 02 tên miền phụ:**
 
-![Trạng thái Cloudflare Tunnel Healthy và Routes cho web1, web2](./images/03_cloudflare_tunnel_healthy.png)
+![Trạng thái Cloudflare Tunnel Healthy và Routes cho web1, web2](./images/3.JPG)
 
 **4. Kết quả vận hành độc lập 02 Website trên 02 tên miền phụ thực tế:**
 
 - **Website 1 (`https://web1.phuongkmt.id.vn`):**
 
-![Giao diện Website 1 vận hành thực tế trên tên miền web1.phuongkmt.id.vn](./images/04_web1_home.png)
+![Giao diện Website 1 vận hành thực tế trên tên miền web1.phuongkmt.id.vn](./images/4.JPG)
 
 - **Website 2 (`https://web2.phuongkmt.id.vn`):**
 
-![Giao diện Website 2 vận hành độc lập trên tên miền web2.phuongkmt.id.vn](./images/05_web2_home.png)
+![Giao diện Website 2 vận hành độc lập trên tên miền web2.phuongkmt.id.vn](./images/6.JPG)
 
 ---
 
@@ -395,7 +403,7 @@ Tại giao diện Node-RED (`http://<IP-Ubuntu>:1880`), luồng xử lý RESTful
 
 **5. Minh chứng luồng xử lý API đã triển khai (`Deploy`) trên Node-RED:**
 
-![Luồng cấu hình các node HTTP In, Function và HTTP Response trên Node-RED](./images/06_nodered_flow.png)
+![Luồng cấu hình các node HTTP In, Function và HTTP Response trên Node-RED](./images/9.JPG)
 
 ### Thuật toán xử lý dữ liệu trong Node `function`
 
@@ -516,22 +524,22 @@ return msg;
   },
   "summary": {
     "tong_tin_chi": 13,
-    "gpa_he10": "8.52",
+    "gpa_he10": "8.47",
     "gpa_he4": "3.73",
     "xep_loai": "Xuất sắc"
   },
   "ds_diem": [
     { "ma_mon": "INT1001", "ten_mon": "Mạng máy tính", "tin_chi": 3, "diem_so": 8.4, "diem_he10": 8.4, "diem_he4": 3.5, "diem_chu": "B+" },
-    { "ma_mon": "INT1002", "ten_mon": "Phát triển ứng dụng trên nền web", "tin_chi": 3, "diem_so": 9.1, "diem_he10": 9.1, "diem_he4": 4.0, "diem_chu": "A" },
+    { "ma_mon": "INT1002", "ten_mon": "Phát triển ứng dụng trên nền web", "tin_chi": 3, "diem_so": 9, "diem_he10": 9, "diem_he4": 4, "diem_chu": "A" },
     { "ma_mon": "INT1003", "ten_mon": "Hệ quản trị cơ sở dữ liệu", "tin_chi": 4, "diem_so": 8.1, "diem_he10": 8.1, "diem_he4": 3.5, "diem_chu": "B+" },
-    { "ma_mon": "INT1004", "ten_mon": "Kiến trúc máy tính & Hệ điều hành Linux", "tin_chi": 3, "diem_so": 8.6, "diem_he10": 8.6, "diem_he4": 4.0, "diem_chu": "A" }
+    { "ma_mon": "INT1004", "ten_mon": "Kiến trúc máy tính & Hệ điều hành Linux", "tin_chi": 3, "diem_so": 8.5, "diem_he10": 8.5, "diem_he4": 4, "diem_chu": "A" }
   ]
 }
 ```
 
 **6. Minh chứng gọi trực tiếp Endpoint `https://web1.phuongkmt.id.vn/api/bang-diem` trên trình duyệt:**
 
-![Kết quả phản hồi JSON trực tiếp từ Endpoint API qua tên miền thật](./images/07_api_json_browser.png)
+![Kết quả phản hồi JSON trực tiếp từ Endpoint API qua tên miền thật](./images/10.JPG)
 
 ---
 
@@ -599,7 +607,7 @@ async function xemBangDiem() {
 
 **7. Minh chứng giao diện Website 1 sau khi bấm gọi API Node-RED qua Nginx Reverse Proxy và hiển thị bảng điểm, GPA, thông tin sinh viên `K235480106056`:**
 
-![Kết quả nhận dữ liệu JSON từ API Node-RED và hiển thị bảng điểm trên trình duyệt](./images/08_web1_api_result.png)
+![Kết quả nhận dữ liệu JSON từ API Node-RED và hiển thị bảng điểm trên trình duyệt](./images/5.JPG)
 
 ---
 

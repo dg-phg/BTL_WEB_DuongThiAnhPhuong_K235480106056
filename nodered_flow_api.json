@@ -1,0 +1,57 @@
+[
+    {
+        "id": "flow_btl_k235480106056",
+        "type": "tab",
+        "label": "BTL API - Dương Thị Anh Phương (K235480106056)",
+        "disabled": false,
+        "info": "RESTful API tính điểm GPA và xếp loại học lực sinh viên"
+    },
+    {
+        "id": "http_in_bang_diem",
+        "type": "http in",
+        "z": "flow_btl_k235480106056",
+        "name": "GET /bang-diem",
+        "url": "/bang-diem",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 160,
+        "wires": [
+            [
+                "fn_xu_ly_gpa"
+            ]
+        ]
+    },
+    {
+        "id": "fn_xu_ly_gpa",
+        "type": "function",
+        "z": "flow_btl_k235480106056",
+        "name": "Tính GPA & Xếp loại học lực",
+        "func": "// Thiết lập Header trả về JSON chuẩn UTF-8\nmsg.headers = {\n    'Content-Type': 'application/json; charset=utf-8'\n};\n\n// Dữ liệu điểm thành phần của sinh viên Dương Thị Anh Phương (MSSV: K235480106056)\nconst dsHocPhanGoc = [\n    { ma_mon: 'INT1001', ten_mon: 'Mạng máy tính', tin_chi: 3, cc: 9.0, gk: 8.0, ck: 8.5 },\n    { ma_mon: 'INT1002', ten_mon: 'Phát triển ứng dụng trên nền web', tin_chi: 3, cc: 9.5, gk: 9.0, ck: 9.0 },\n    { ma_mon: 'INT1003', ten_mon: 'Hệ quản trị cơ sở dữ liệu', tin_chi: 4, cc: 8.5, gk: 8.0, ck: 8.0 },\n    { ma_mon: 'INT1004', ten_mon: 'Kiến trúc máy tính & Hệ điều hành Linux', tin_chi: 3, cc: 9.0, gk: 8.5, ck: 8.5 }\n];\n\n// Hàm quy đổi thang điểm 10 sang thang điểm 4 và điểm chữ theo quy chế tín chỉ\nfunction quyDoiDiem(d10) {\n    if (d10 >= 8.5) return { he4: 4.0, chu: 'A' };\n    if (d10 >= 8.0) return { he4: 3.5, chu: 'B+' };\n    if (d10 >= 7.0) return { he4: 3.0, chu: 'B' };\n    if (d10 >= 6.5) return { he4: 2.5, chu: 'C+' };\n    if (d10 >= 5.5) return { he4: 2.0, chu: 'C' };\n    if (d10 >= 5.0) return { he4: 1.5, chu: 'D+' };\n    if (d10 >= 4.0) return { he4: 1.0, chu: 'D' };\n    return { he4: 0.0, chu: 'F' };\n}\n\n// Bước 1: Tính điểm tổng kết hệ 10 = 10% CC + 30% GK + 60% CK và quy đổi hệ 4\nlet dsKetQua = dsHocPhanGoc.map(mh => {\n    const diem10 = Math.round((0.1 * mh.cc + 0.3 * mh.gk + 0.6 * mh.ck) * 10) / 10;\n    const qd = quyDoiDiem(diem10);\n    return {\n        ma_mon: mh.ma_mon,\n        ten_mon: mh.ten_mon,\n        tin_chi: mh.tin_chi,\n        diem_so: diem10,\n        diem_he10: diem10,\n        diem_he4: qd.he4,\n        diem_chu: qd.chu\n    };\n});\n\n// Bước 2: Lọc dữ liệu theo tham số truy vấn (q, min) từ phía Client\nconst tuKhoa = (msg.req.query.q || '').trim().toLowerCase();\nconst diemToiThieu = parseFloat(msg.req.query.min || '0');\n\nif (tuKhoa) {\n    dsKetQua = dsKetQua.filter(item =>\n        item.ma_mon.toLowerCase().includes(tuKhoa) ||\n        item.ten_mon.toLowerCase().includes(tuKhoa)\n    );\n}\nif (!isNaN(diemToiThieu) && diemToiThieu > 0) {\n    dsKetQua = dsKetQua.filter(item => item.diem_he10 >= diemToiThieu);\n}\n\n// Bước 3: Tính tổng tín chỉ, điểm trung bình có trọng số hệ 10 & GPA hệ 4\nlet tongTinChi = 0;\nlet tongDiem10NhanTC = 0;\nlet tongDiem4NhanTC = 0;\n\nfor (const item of dsKetQua) {\n    tongTinChi += item.tin_chi;\n    tongDiem10NhanTC += item.diem_he10 * item.tin_chi;\n    tongDiem4NhanTC += item.diem_he4 * item.tin_chi;\n}\n\nconst gpaHe10 = tongTinChi > 0 ? Number((tongDiem10NhanTC / tongTinChi).toFixed(2)) : 0;\nconst gpaHe4 = tongTinChi > 0 ? Number((tongDiem4NhanTC / tongTinChi).toFixed(2)) : 0;\n\nlet xepLoai = 'Chưa xếp loại';\nif (tongTinChi > 0) {\n    if (gpaHe4 >= 3.6) xepLoai = 'Xuất sắc';\n    else if (gpaHe4 >= 3.2) xepLoai = 'Giỏi';\n    else if (gpaHe4 >= 2.5) xepLoai = 'Khá';\n    else if (gpaHe4 >= 2.0) xepLoai = 'Trung bình';\n    else xepLoai = 'Yếu';\n}\n\n// Bước 4: Đóng gói JSON phản hồi theo đúng định dạng chuẩn yêu cầu\nmsg.payload = {\n    ok: 1,\n    msg: 'thành công',\n    student_info: {\n        ho_ten: 'Dương Thị Anh Phương',\n        mssv: 'K235480106056',\n        lop: 'K59 KMT',\n        hoc_phan: 'Phát triển ứng dụng trên nền web'\n    },\n    summary: {\n        tong_tin_chi: tongTinChi,\n        gpa_he10: gpaHe10.toFixed(2),\n        gpa_he4: gpaHe4.toFixed(2),\n        xep_loai: xepLoai\n    },\n    ds_diem: dsKetQua\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 160,
+        "wires": [
+            [
+                "http_out_json"
+            ]
+        ]
+    },
+    {
+        "id": "http_out_json",
+        "type": "http response",
+        "z": "flow_btl_k235480106056",
+        "name": "HTTP 200 JSON",
+        "statusCode": "200",
+        "headers": {},
+        "x": 660,
+        "y": 160,
+        "wires": []
+    }
+]

@@ -1,0 +1,9 @@
+# Lưu toàn bộ 8 ảnh chụp màn hình full-screen minh chứng vào thư mục này:
+# 01_linux_docker_ps.png
+# 02_phpmyadmin_mariadb.png
+# 03_cloudflare_tunnel_healthy.png
+# 04_web1_home.png
+# 05_web2_home.png
+# 06_nodered_flow.png
+# 07_api_json_browser.png
+# 08_web1_api_result.png

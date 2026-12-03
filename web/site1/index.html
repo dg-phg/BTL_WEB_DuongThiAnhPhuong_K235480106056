@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website 1 - Hệ Thống Tra Cứu &amp; Phân Tích Học Tập | Dương Thị Anh Phương (K235480106056)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6eefc 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .hero-banner {
+            background: linear-gradient(120deg, #0d47a1, #1976d2);
+            color: #fff;
+            border-radius: 1rem;
+        }
+        .id-badge {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1.15rem;
+        }
+        .stat-card {
+            border-radius: 0.85rem;
+            transition: transform 0.15s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- Header định danh sinh viên bắt buộc hiển thị cố định trên giao diện -->
+        <div class="hero-banner p-4 mb-4 shadow">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="badge bg-warning text-dark fw-semibold mb-2">WEBSITE 1 • web1.phuongkmt.id.vn</span>
+                    <h2 class="fw-bold mb-1">Hệ Thống Tra Cứu &amp; Tính Điểm GPA Sinh Viên</h2>
+                    <p class="mb-0 opacity-75">Tích hợp RESTful API từ Node-RED thông qua Nginx Reverse Proxy &amp; Cloudflare Tunnel</p>
+                </div>
+                <div class="mt-3 mt-md-0">
+                    <a href="https://web2.phuongkmt.id.vn" target="_blank" class="btn btn-light btn-sm fw-semibold">
+                        Chuyển sang Website 2 &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <div class="id-badge">
+                <div class="row g-2 small">
+                    <div class="col-md-3 col-sm-6"><strong>Họ và tên:</strong> Dương Thị Anh Phương</div>
+                    <div class="col-md-3 col-sm-6"><strong>Mã sinh viên:</strong> K235480106056</div>
+                    <div class="col-md-2 col-sm-6"><strong>Lớp:</strong> K59 KMT</div>
+                    <div class="col-md-4 col-sm-6"><strong>Học phần:</strong> Phát triển ứng dụng trên nền web</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khu vực điều khiển gọi API -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="keyword" class="form-label fw-semibold">Lọc theo tên hoặc mã môn học (tùy chọn)</label>
+                        <input type="text" id="keyword" class="form-control" placeholder="Ví dụ: Web, INT1002, Mạng...">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="minScore" class="form-label fw-semibold">Điểm tổng kết tối thiểu</label>
+                        <select id="minScore" class="form-select">
+                            <option value="0">Tất cả môn học (&ge; 0.0)</option>
+                            <option value="7">Từ Khá trở lên (&ge; 7.0)</option>
+                            <option value="8">Từ Giỏi trở lên (&ge; 8.0)</option>
+                            <option value="8.5">Từ Xuất sắc (&ge; 8.5)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-grid">
+                        <button class="btn btn-primary btn-lg fw-semibold" onclick="xemBangDiem()">
+                            Gọi API &amp; Phân Tích Bảng Điểm
+                        </button>
+                    </div>
+                </div>
+
+                <div id="status-msg" class="mt-3 small fw-medium text-secondary">
+                    Nhấn nút để gửi yêu cầu <code>GET /api/bang-diem</code> qua Nginx Reverse Proxy tới dịch vụ Node-RED.
+                </div>
+            </div>
+        </div>
+
+        <!-- Khu vực hiển thị kết quả tổng hợp từ thuật toán API -->
+        <div id="result-section" style="display: none;">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm stat-card h-100">
+                        <div class="card-body text-center">
+                            <div class="text-muted small">Tổng số tín chỉ</div>
+                            <div id="sum-tc" class="fs-3 fw-bold text-primary">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm stat-card h-100">
+                        <div class="card-body text-center">
+                            <div class="text-muted small">Điểm TB tích lũy (Hệ 10)</div>
+                            <div id="gpa-10" class="fs-3 fw-bold text-success">0.00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm stat-card h-100">
+                        <div class="card-body text-center">
+                            <div class="text-muted small">GPA Tích lũy (Hệ 4)</div>
+                            <div id="gpa-4" class="fs-3 fw-bold text-info">0.00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm stat-card h-100">
+                        <div class="card-body text-center">
+                            <div class="text-muted small">Xếp loại học lực</div>
+                            <div id="xep-loai" class="fs-5 fw-bold text-warning mt-1">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng điểm chi tiết -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom">
+                    <div>
+                        <h5 class="mb-0 fw-bold text-dark">Bảng Điểm Chi Tiết Từ API Node-RED</h5>
+                        <div id="api-student-meta" class="small text-muted mt-1"></div>
+                    </div>
+                    <span id="api-badge" class="badge bg-success">ok: 1</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="ps-4">Mã môn</th>
+                                    <th>Tên học phần</th>
+                                    <th class="text-center">Tín chỉ</th>
+                                    <th class="text-center">Điểm hệ 10</th>
+                                    <th class="text-center">Điểm hệ 4</th>
+                                    <th class="text-center pe-4">Điểm chữ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="body-diem"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center text-muted small mt-4">
+            BTL Học phần: <strong>Phát triển ứng dụng trên nền web</strong> &bull; Sinh viên: <strong>Dương Thị Anh Phương</strong> (MSSV: <strong>K235480106056</strong> - Lớp: <strong>K59 KMT</strong>)
+        </footer>
+    </div>
+
+    <script>
+        function quyDoiHe4(diem10) {
+            if (diem10 >= 8.5) return { he4: 4.0, chu: 'A' };
+            if (diem10 >= 8.0) return { he4: 3.5, chu: 'B+' };
+            if (diem10 >= 7.0) return { he4: 3.0, chu: 'B' };
+            if (diem10 >= 6.5) return { he4: 2.5, chu: 'C+' };
+            if (diem10 >= 5.5) return { he4: 2.0, chu: 'C' };
+            if (diem10 >= 5.0) return { he4: 1.5, chu: 'D+' };
+            if (diem10 >= 4.0) return { he4: 1.0, chu: 'D' };
+            return { he4: 0.0, chu: 'F' };
+        }
+
+        async function xemBangDiem() {
+            const statusMsg = document.getElementById('status-msg');
+            const resultSection = document.getElementById('result-section');
+            const bodyDiem = document.getElementById('body-diem');
+            const keyword = document.getElementById('keyword').value.trim();
+            const minScore = document.getElementById('minScore').value;
+
+            const params = new URLSearchParams();
+            if (keyword) params.set('q', keyword);
+            if (Number(minScore) > 0) params.set('min', minScore);
+            const endpoint = '/api/bang-diem' + (params.toString() ? `?${params.toString()}` : '');
+
+            statusMsg.innerHTML = `Đang gửi yêu cầu <code>GET ${endpoint}</code> tới Backend Node-RED...`;
+
+            try {
+                const response = await fetch(endpoint, {
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.ok === 1) {
+                    const ds = result.ds_diem || [];
+                    bodyDiem.innerHTML = '';
+
+                    let tongTC = 0;
+                    let tongTich10 = 0;
+                    let tongTich4 = 0;
+
+                    ds.forEach(item => {
+                        const tc = Number(item.tin_chi) || 0;
+                        const d10 = Number(item.diem_he10 ?? item.diem_so) || 0;
+                        const qd = quyDoiHe4(d10);
+                        const d4 = item.diem_he4 !== undefined ? Number(item.diem_he4) : qd.he4;
+                        const dChu = item.diem_chu || qd.chu;
+
+                        tongTC += tc;
+                        tongTich10 += d10 * tc;
+                        tongTich4 += d4 * tc;
+
+                        const row = `<tr>
+                            <td class="ps-4"><span class="badge bg-secondary">${item.ma_mon}</span></td>
+                            <td class="fw-semibold">${item.ten_mon}</td>
+                            <td class="text-center">${tc}</td>
+                            <td class="text-center"><span class="badge bg-success fs-6">${d10.toFixed(1)}</span></td>
+                            <td class="text-center fw-semibold">${d4.toFixed(1)}</td>
+                            <td class="text-center pe-4"><span class="badge bg-primary">${dChu}</span></td>
+                        </tr>`;
+                        bodyDiem.innerHTML += row;
+                    });
+
+                    const summary = result.summary || {
+                        tong_tin_chi: tongTC,
+                        gpa_he10: tongTC ? (tongTich10 / tongTC).toFixed(2) : '0.00',
+                        gpa_he4: tongTC ? (tongTich4 / tongTC).toFixed(2) : '0.00',
+                        xep_loai: (tongTC && (tongTich4 / tongTC) >= 3.6) ? 'Xuất sắc'
+                                : (tongTC && (tongTich4 / tongTC) >= 3.2) ? 'Giỏi'
+                                : (tongTC && (tongTich4 / tongTC) >= 2.5) ? 'Khá' : 'Trung bình'
+                    };
+
+                    if (result.student_info) {
+                        document.getElementById('api-student-meta').innerText =
+                            `Dữ liệu API trả về: ${result.student_info.ho_ten} • MSSV: ${result.student_info.mssv} • Lớp: ${result.student_info.lop}`;
+                    }
+
+                    document.getElementById('sum-tc').innerText = summary.tong_tin_chi;
+                    document.getElementById('gpa-10').innerText = summary.gpa_he10;
+                    document.getElementById('gpa-4').innerText = summary.gpa_he4;
+                    document.getElementById('xep-loai').innerText = summary.xep_loai;
+                    document.getElementById('api-badge').innerText = `ok: ${result.ok} | ${result.msg}`;
+
+                    resultSection.style.display = 'block';
+                    statusMsg.innerHTML = `<span class="text-success">Phản hồi thành công từ <code>${endpoint}</code> (${ds.length} học phần).</span>`;
+                } else {
+                    statusMsg.innerHTML = `<span class="text-danger">API trả về lỗi: ${result.msg || 'Không xác định'}</span>`;
+                }
+            } catch (error) {
+                console.error('Lỗi gọi API:', error);
+                statusMsg.innerHTML = `<span class="text-danger">Không thể kết nối tới API (<code>${endpoint}</code>): ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

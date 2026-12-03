@@ -1,0 +1,15 @@
+# Dữ liệu runtime của container (không đẩy lên Git)
+mariadb_data/
+nodered_data/
+
+# Biến môi trường nhạy cảm (Cloudflare Tunnel Token, mật khẩu DB)
+.env
+**/.env
+
+# Khóa bảo mật & tệp tạm
+*.pem
+*.key
+id_rsa*
+*.log
+.DS_Store
+Thumbs.db
